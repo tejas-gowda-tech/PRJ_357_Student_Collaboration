@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Project - PRJ_357</title>
+    <link rel="stylesheet" href="../src/css/style.css">
+</head>
+<body>
+    <div class="bg-orbs"><span></span><span></span><span></span></div>
+
+    <header style="padding: 20px; display: flex; justify-content: center;">
+        <nav class="navbar glass" style="display: flex; justify-content: space-between; width: 100%; max-width: 900px; padding: 1rem 1.5rem;">
+            <a href="index.html" style="color: var(--text-secondary); text-decoration: none; font-weight: bold;">&larr; Back to Dashboard</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="form-container glass">
+            <h2 style="text-align: center; margin-bottom: 1.5rem; color: #fff;">Submit a New Project</h2>
+            <form id="addProjectForm" class="project-form">
+                <div class="form-group">
+                    <label for="title">Project Title:</label>
+                    <input type="text" id="title" required placeholder="e.g., AI-Based Study Planner">
+                </div>
+                <div class="form-group">
+                    <label for="author">Team Name:</label>
+                    <input type="text" id="author" required placeholder="e.g., Team Alpha">
+                </div>
+                <div class="form-group">
+                    <label for="status">Status:</label>
+                    <select id="status">
+                        <option value="Looking for Members">Looking for Members</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Create Project</button>
+                <p id="formMessage"></p>
+            </form>
+        </section>
+    </main>
+
+    <script src="../src/js/add-project.js"></script>
+</body>
+</html>

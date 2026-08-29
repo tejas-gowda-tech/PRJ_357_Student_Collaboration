@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Project Collaboration</title>
+    <link rel="stylesheet" href="../src/css/style.css">
+</head>
+<body>
+    <div class="bg-orbs"><span></span><span></span><span></span></div>
+
+    <!-- NEW FULL-WIDTH HEADER -->
+    <header style="padding: 20px; display: flex; justify-content: center; flex-direction: column; align-items: center;">
+        <div class="header-titles" style="margin-bottom: 1rem;">
+            <h1>Student Project Collaboration Platform</h1>
+            <p>Discover, Join, and Build amazing projects together.</p>
+        </div>
+        
+        <nav class="navbar glass" style="display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1000px; padding: 1rem 1.5rem;">
+            <!-- Brand / Search -->
+            <div style="display: flex; align-items: center; gap: 1.5rem; flex: 1;">
+                <span style="font-weight: bold; color: #fff; font-size: 1.2rem; letter-spacing: 1px;">PRJ_357</span>
+                <input type="text" id="searchInput" placeholder="🔍 Search projects..." style="padding: 8px 15px; border-radius: 20px; border: none; background: rgba(255,255,255,0.1); color: #fff; width: 100%; max-width: 250px; outline: none;">
+            </div>
+            
+            <!-- Navigation Links -->
+            <ul class="nav-links" id="nav-links" style="margin: 0; padding: 0; display: flex; align-items: center; gap: 1.5rem;">
+                <!-- Injected by JS -->
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="project-board">
+            <div class="section-header">
+                <h2>Current Projects</h2>
+                <a href="add-project.html" class="btn-primary" id="createProjectBtn">+ Create Project</a>
+            </div>
+            <div id="project-list" class="project-list"></div>
+        </section>
+    </main>
+
+    <script src="../src/js/app.js"></script>
+</body>
+</html>
