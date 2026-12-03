@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact Us - PJR_357</title>
+    <link rel="stylesheet" href="../src/css/style.css">
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-orbs"><span></span><span></span><span></span></div>
+    
+    <header style="padding: 20px; display: flex; justify-content: center;">
+        <nav class="navbar glass" style="display: flex; justify-content: space-between; width: 100%; max-width: 900px; padding: 1rem 1.5rem;">
+            <a href="index.html" style="color: var(--text-secondary); text-decoration: none; font-weight: bold;">&larr; Back to Dashboard</a>
+        </nav>
+    </header>
+
+    <main style="max-width: 600px; margin: 2rem auto; padding: 20px;">
+        <div class="glass" style="padding: 40px; border-radius: 15px;">
+            <h2 style="color: #fff; text-align: center; margin-bottom: 10px;">Get in Touch</h2>
+            <p style="color: var(--text-secondary); text-align: center; margin-bottom: 30px;">Have questions or need support? Reach out to us below.</p>
+            
+            <form id="contactForm">
+                <div style="margin-bottom: 15px;">
+                    <label style="color: #fff; display: block; margin-bottom: 5px;">Name</label>
+                    <input type="text" required style="width: 100%; padding: 12px; border-radius: 5px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; box-sizing: border-box;">
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <label style="color: #fff; display: block; margin-bottom: 5px;">Email</label>
+                    <input type="email" required style="width: 100%; padding: 12px; border-radius: 5px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; box-sizing: border-box;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="color: #fff; display: block; margin-bottom: 5px;">Message</label>
+                    <textarea required rows="5" style="width: 100%; padding: 12px; border-radius: 5px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; box-sizing: border-box; resize: vertical;"></textarea>
+                </div>
+                
+                <button type="submit" style="width: 100%; padding: 12px; border-radius: 5px; background-color: #6c8cff; color: #fff; border: none; cursor: pointer; font-weight: bold; font-size: 1rem;">Send Message</button>
+            </form>
+            
+            <p id="contactMessage" style="text-align: center; margin-top: 15px; font-weight: bold; min-height: 20px;"></p>
+            
+            <!-- Contact Details Footer -->
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                <p style="color: var(--text-secondary); margin-bottom: 5px;">Email: support@presidency.edu.in</p>
+                <p style="color: var(--text-secondary);">Department: Information Science & Technology</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Simulated UI feedback script -->
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('contactMessage');
+    
+    const data = {
+        name: e.target[0].value,
+        email: e.target[1].value,
+        message: e.target[2].value
+    };
+
+    try {
+        const response = await fetch('http://localhost:3000/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        if (response.ok) {
+            msg.style.color = '#4cd9a0';
+            msg.textContent = 'Thank you! We will get back to you soon.';
+            e.target.reset();
+        } else {
+            msg.style.color = '#ff6b7c';
+            msg.textContent = 'Failed to send message.';
+        }
+    } catch (err) {
+        msg.style.color = '#ff6b7c';
+        msg.textContent = 'Server connection error.';
+    }
+    setTimeout(() => { msg.textContent = ''; }, 4000);
+});
+    </script>
+</body>
+</html>

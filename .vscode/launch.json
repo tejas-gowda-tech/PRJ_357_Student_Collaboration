@@ -8,7 +8,7 @@
             "type": "chrome",
             "request": "launch",
             "name": "Open wireframe-task-assignment.html",
-            "file": "c:\\Users\\balaj\\OneDrive\\Documents\\PJR_357\\client\\public\\wireframe-task-assignment.html"
+            "file": "C:/Users/balaj/OneDrive/Documents/PJR_357_Student_Collaboration/client/public/index.html"
         }
     ]
 }

@@ -19,25 +19,46 @@
         <section class="form-container glass">
             <h2 style="text-align: center; margin-bottom: 1.5rem; color: #fff;">Submit a New Project</h2>
             <form id="addProjectForm" class="project-form">
-                <div class="form-group">
-                    <label for="title">Project Title:</label>
-                    <input type="text" id="title" required placeholder="e.g., AI-Based Study Planner">
-                </div>
-                <div class="form-group">
-                    <label for="author">Team Name:</label>
-                    <input type="text" id="author" required placeholder="e.g., Team Alpha">
-                </div>
-                <div class="form-group">
-                    <label for="status">Status:</label>
-                    <select id="status">
-                        <option value="Looking for Members">Looking for Members</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn-primary" style="width: 100%;">Create Project</button>
-                <p id="formMessage"></p>
-            </form>
+    <div class="form-group">
+        <label for="title">Project Title:</label>
+        <input type="text" id="title" required placeholder="e.g., AI-Based Study Planner">
+    </div>
+    <div class="form-group">
+        <label for="author">Team Name:</label>
+        <input type="text" id="author" required placeholder="e.g., Team Alpha">
+    </div>
+    
+    <!-- NEW: In-depth Details -->
+    <div class="form-group">
+        <label for="description">Problem Statement (What does this solve?)</label>
+        <textarea id="description" required rows="3" placeholder="Explain the project..." style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.05); color: #fff; font-family: inherit; resize: vertical;"></textarea>
+    </div>
+    <div class="form-group">
+        <label for="minCriteria">Minimum Criteria to Join:</label>
+        <input type="text" id="minCriteria" required placeholder="e.g., 3rd Year Students, CGPA > 7.0">
+    </div>
+
+    <!-- NEW: Dynamic Skills Selector -->
+    <div class="form-group">
+        <label>Required Skills (Click to select):</label>
+        
+        <!-- Selected Skills move here -->
+        <div id="selected-skills-container" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; min-height: 35px; padding: 5px; border-radius: 6px; background: rgba(0,0,0,0.2);"></div>
+        
+        <!-- Available Skills to pick from -->
+        <div id="available-skills-container" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+    </div>
+
+    <div class="form-group">
+        <label for="status">Initial Status:</label>
+        <select id="status">
+            <option value="Looking for Members">Looking for Members</option>
+            <option value="In Progress">In Progress</option>
+        </select>
+    </div>
+    <button type="submit" class="btn-primary" style="width: 100%;">Create Project</button>
+    <p id="formMessage"></p>
+</form>
         </section>
     </main>
 

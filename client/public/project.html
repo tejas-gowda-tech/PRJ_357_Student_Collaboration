@@ -2,26 +2,168 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Project Details - PRJ_357</title>
+    <title>Project Details - PJR_357</title>
     <link rel="stylesheet" href="../src/css/style.css">
 </head>
 <body>
-    <div class="bg-orbs"><span></span><span></span><span></span></div>
-
     <header style="padding: 20px; display: flex; justify-content: center;">
-        <nav class="navbar glass" style="display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 900px; padding: 1rem 1.5rem;">
-            <a href="index.html" style="color: var(--text-secondary); text-decoration: none; font-weight: bold;">
-                &larr; Back to Dashboard
-            </a>
+        <!-- Expanded max-width for fluid layout -->
+        <nav class="navbar glass" style="display: flex; justify-content: space-between; align-items: center; max-width: 1600px; width: 95%; padding: 1rem 1.5rem; border-radius: 15px;">
+            <a href="index.html" style="color: rgba(255,255,255,0.7); text-decoration: none; font-weight: bold;">&larr; Back to Dashboard</a>
+            <button id="interestBtn" style="display: none; padding: 8px 15px; border-radius: 20px; background: #6c8cff; color: #fff; border: none; cursor: pointer; font-weight: bold;">Show Interest</button>
         </nav>
     </header>
 
-    <main>
-        <section id="project-details-container" class="form-container glass" style="max-width: 750px;">
-            <p style="text-align: center; color: var(--text-secondary);">Loading project details...</p>
-        </section>
+    <!-- Swapped hardcoded width for the new fluid-container class -->
+    <main class="fluid-container">
+        <div id="loading-state" class="glass" style="padding: 30px; text-align: center; border-radius: 10px;">
+            <h3 style="color: #4cd9a0;">Loading project details...</h3>
+        </div>
+
+        <div id="project-content" style="display: none;">
+            
+            <!-- 1. Title, Team & Description -->
+            <div class="glass" style="padding: 30px; border-radius: 15px; margin-bottom: 25px;">
+                <h1 id="p-title" style="color: #fff; margin-bottom: 10px; font-size: 2.2rem;"></h1>
+                <div style="display: flex; gap: 20px; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px;">
+                    <p style="color: rgba(255,255,255,0.7); font-size: 1.1rem;">Team: <span id="p-team" style="color: #fff; font-weight: bold;"></span></p>
+                    <p style="color: rgba(255,255,255,0.7); font-size: 1.1rem;">Status: <span id="p-status" style="background: rgba(76,217,160,0.1); color: #4cd9a0; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 0.9rem;"></span></p>
+                </div>
+                <h3 style="color: #fff; margin-bottom: 10px;">Project Description</h3>
+                <p id="p-description" style="color: rgba(255,255,255,0.8); line-height: 1.7; font-size: 1.05rem;"></p>
+            </div>
+
+            <!-- 2. Task Board (Kanban) -->
+            <div class="glass" style="padding: 30px; border-radius: 15px; margin-bottom: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="color: #fff; margin: 0;">Task Board</h3>
+                    <form id="addTaskForm" style="display: none; gap: 10px;">
+                        <input type="text" id="newTaskName" placeholder="New Task..." required style="padding: 8px 15px; border-radius: 20px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                        <!-- Assignee Dropdown -->
+                        <select id="newTaskAssignee" style="padding: 8px 15px; border-radius: 20px; background: #1a1e36; border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                            <option value="Unassigned">Unassigned</option>
+                        </select>
+                        <select id="newTaskStatus" style="padding: 8px 15px; border-radius: 20px; background: #1a1e36; border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                            <option value="To Do">To Do</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Done">Done</option>
+                        </select>
+                        <input type="date" id="newTaskDueDate" aria-label="Task due date" style="padding: 8px 10px; border-radius: 20px; background: #1a1e36; border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                        <button type="submit" style="padding: 8px 15px; border-radius: 20px; background: #6c8cff; color: #fff; border: none; cursor: pointer; font-weight: bold;">Add Task</button>
+                    </form>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div style="margin-bottom: 25px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">Project Progress</span>
+                        <span id="progress-text" style="color: #4cd9a0; font-weight: bold; font-size: 0.9rem;">0%</span>
+                    </div>
+                    <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                        <div id="progress-fill" style="height: 100%; width: 0%; background: #4cd9a0; transition: width 0.5s ease-in-out;"></div>
+                    </div>
+                </div>
+
+                <!-- Swapped inline grid for the responsive kanban-grid class -->
+                <div class="kanban-grid">
+                    <div style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 10px; border-top: 4px solid #ff6b7c;">
+                        <h4 style="color: #fff; margin-bottom: 15px; text-align: center;">To Do</h4>
+                        <div id="tasks-todo" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 10px; border-top: 4px solid #ffd166;">
+                        <h4 style="color: #fff; margin-bottom: 15px; text-align: center;">In Progress</h4>
+                        <div id="tasks-progress" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 10px; border-top: 4px solid #4cd9a0;">
+                        <h4 style="color: #fff; margin-bottom: 15px; text-align: center;">Done</h4>
+                        <div id="tasks-done" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Team Members -->
+            <div class="glass" style="padding: 30px; border-radius: 15px; position: relative;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3 style="color: #fff; margin: 0;">Team Members</h3>
+                    <button id="showAddMemberBtn" style="display: none; padding: 8px 20px; border-radius: 20px; background: #4cd9a0; color: #000; border: none; cursor: pointer; font-weight: bold;">+ Add</button>
+                </div>
+
+                <form id="addMemberForm" class="member-form" style="display: none; background: rgba(0,0,0,0.3); padding: 20px; border-radius: 10px; margin-bottom: 20px; gap: 15px; align-items: center; border: 1px dashed rgba(255,255,255,0.2);">
+                    <input type="text" id="newMemberName" placeholder="Name" required style="flex: 1; padding: 10px; border-radius: 5px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                    <input type="text" id="newMemberSkill" placeholder="Designation" required style="flex: 1; padding: 10px; border-radius: 5px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                    <input type="text" id="newMemberSemester" placeholder="Semester" style="flex: 1; padding: 10px; border-radius: 5px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                    <input type="text" id="newMemberBranch" placeholder="Branch" style="flex: 1; padding: 10px; border-radius: 5px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                    <input type="text" id="newMemberSkills" placeholder="Skills" style="flex: 1; padding: 10px; border-radius: 5px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                    <input type="text" id="newMemberExperience" placeholder="Experience" style="flex: 1; padding: 10px; border-radius: 5px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                    <button type="submit" style="padding: 10px 20px; border-radius: 5px; background: #6c8cff; color: #fff; border: none; cursor: pointer; font-weight: bold;">Save</button>
+                </form>
+
+                <div id="members-list" style="display: flex; flex-direction: column; gap: 15px;"></div>
+            </div>
+            <!-- 4. Eligibility Criteria -->
+            <div class="glass" style="padding: 30px; border-radius: 15px; margin-top: 25px;">
+                <h3 style="color: #fff; margin-top: 0; margin-bottom: 15px;">Eligibility Criteria</h3>
+                <div style="display: flex; gap: 40px; flex-wrap: wrap;">
+                    <div>
+                        <p style="color: var(--text-secondary); margin-bottom: 5px; font-size: 0.9rem;">Minimum CGPA</p>
+                        <p id="el-cgpa" style="color: #4cd9a0; font-weight: bold; font-size: 1.1rem; margin: 0;">-</p>
+                    </div>
+                    <div>
+                        <p style="color: var(--text-secondary); margin-bottom: 5px; font-size: 0.9rem;">Required Skills</p>
+                        <p id="el-skills" style="color: #6c8cff; font-weight: bold; font-size: 1.1rem; margin: 0;">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Join Requests (Owner Only) -->
+            <div id="joinRequestsSection" class="glass" style="display: none; padding: 30px; border-radius: 15px; margin-top: 25px; border: 1px solid #ffb86c;">
+                <h3 style="color: #ffb86c; margin-top: 0; margin-bottom: 15px;">Review Join Requests</h3>
+                <div id="join-requests-list" style="display: flex; flex-direction: column; gap: 15px;"></div>
+            </div>
+        </div>
     </main>
 
+    <!-- Hidden Application Form Modal -->
+    <div id="applicationModal" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 1000; justify-content: center; align-items: center;">
+        <div class="glass" style="padding: 30px; border-radius: 15px; width: 500px; position: relative;">
+            <span onclick="document.getElementById('applicationModal').style.display='none'" style="position: absolute; top: 15px; right: 20px; color: #fff; cursor: pointer; font-size: 1.5rem;">&times;</span>
+            <h3 style="color: #fff; margin-bottom: 20px;">Apply to Join Project</h3>
+            <form id="applicationForm" style="display: flex; flex-direction: column; gap: 15px;">
+                <input type="text" id="appName" placeholder="Full Name" required style="padding: 10px; border-radius: 5px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                <input type="text" id="appCGPA" placeholder="Current CGPA" required style="padding: 10px; border-radius: 5px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                <input type="text" id="appSkills" placeholder="Your Skills (e.g., Python, React, UI/UX)" required style="padding: 10px; border-radius: 5px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                <input type="text" id="appSemester" placeholder="Semester" style="padding: 10px; border-radius: 5px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                <input type="text" id="appBranch" placeholder="Branch" style="padding: 10px; border-radius: 5px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                <input type="text" id="appExperience" placeholder="Experience" style="padding: 10px; border-radius: 5px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                <textarea id="appInspiration" rows="4" placeholder="What inspired you to join this project?" required style="padding: 10px; border-radius: 5px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff; resize: vertical;"></textarea>
+                <button type="submit" style="padding: 12px; border-radius: 5px; background: #6c8cff; color: #fff; border: none; cursor: pointer; font-weight: bold;">Submit Application</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hidden Edit Task Modal -->
+    <div id="editTaskModal" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 1000; justify-content: center; align-items: center;">
+        <div class="glass" style="padding: 30px; border-radius: 15px; width: 400px; position: relative;">
+            <span onclick="document.getElementById('editTaskModal').style.display='none'" style="position: absolute; top: 15px; right: 20px; color: #fff; cursor: pointer; font-size: 1.5rem;">&times;</span>
+            <h3 style="color: #fff; margin-bottom: 20px;">Edit Task</h3>
+            <form id="editTaskForm" style="display: flex; flex-direction: column; gap: 15px;">
+                <input type="hidden" id="editTaskIndex">
+                <input type="text" id="editTaskName" required style="padding: 10px; border-radius: 5px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                <select id="editTaskAssignee" style="padding: 10px; border-radius: 5px; background: #1a1e36; border: 1px solid rgba(255,255,255,0.2); color: #fff;"></select>
+                <select id="editTaskStatus" style="padding: 10px; border-radius: 5px; background: #1a1e36; border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                    <option value="To Do">To Do</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Done">Done</option>
+                </select>
+                <label style="color: var(--text-secondary);">Due date
+                    <input type="date" id="editTaskDueDate" style="display: block; width: 100%; padding: 10px; border-radius: 5px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff;">
+                </label>
+                <button type="submit" style="padding: 12px; border-radius: 5px; background: #4cd9a0; color: #000; border: none; cursor: pointer; font-weight: bold;">Update Task</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../src/js/escape-html.js"></script>
     <script src="../src/js/project.js"></script>
 </body>
 </html>

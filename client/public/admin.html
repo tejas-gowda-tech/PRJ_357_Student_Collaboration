@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel - PJR_357</title>
+    <link rel="stylesheet" href="../src/css/style.css">
+</head>
+<body>
+    <div class="bg-orbs"><span></span><span></span><span></span></div>
+    
+    <header style="padding: 20px; display: flex; justify-content: center;">
+        <nav class="navbar glass" style="display: flex; justify-content: space-between; align-items: center; max-width: 1600px; width: 95%; padding: 1rem 1.5rem; border-radius: 15px;">
+            <a href="index.html" style="color: var(--text-secondary); text-decoration: none; font-weight: bold;">&larr; Back to Dashboard</a>
+            <span style="color: #ffb86c; font-weight: bold; padding: 5px 15px; border-radius: 20px; background: rgba(255,184,108,0.1); border: 1px solid rgba(255,184,108,0.3);">🛡️ System Administration</span>
+        </nav>
+    </header>
+
+    <main class="fluid-container" style="max-width: 1200px; margin: 2rem auto;">
+        <section class="glass" style="padding: 30px; border-radius: 15px; margin-bottom: 25px;">
+            <h2 style="color: #fff; margin: 0 0 8px;">Project Review</h2>
+            <p style="color: var(--text-secondary); margin: 0 0 20px;">New submissions stay private until approved. Rejected projects remain unpublished; delete spam permanently.</p>
+            <div id="pending-projects" style="display: flex; flex-direction: column; gap: 15px;">
+                <p style="color: #4cd9a0;">Loading project submissions...</p>
+            </div>
+        </section>
+        <div class="glass" style="padding: 30px; border-radius: 15px; margin-bottom: 25px;">
+            <h2 style="color: #fff; margin: 0 0 8px;">Team Progress</h2>
+            <p style="color: var(--text-secondary); margin: 0 0 20px;">Schedule variance compares completed scheduled tasks with expected completion based on each task's start and due dates. A team is at risk when it has an overdue task or is more than 10 percentage points behind schedule.</p>
+            <div id="team-dashboard" style="display: flex; flex-direction: column; gap: 15px;">
+                <p style="color: #4cd9a0;">Loading team progress...</p>
+            </div>
+        </div>
+        <div class="glass" style="padding: 30px; border-radius: 15px;">
+            <h2 style="color: #fff; margin-bottom: 20px;">Contact Us Submissions</h2>
+            <div id="contact-list" style="display: flex; flex-direction: column; gap: 15px;">
+                <p style="color: #4cd9a0;">Loading messages...</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="../src/js/escape-html.js"></script>
+    <script>
+        const authHeaders = () => ({
+            Authorization: `Bearer ${sessionStorage.getItem('token')}`
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            verifyAdmin().then(isAdmin => {
+                if (!isAdmin) {
+                    document.body.innerHTML = '<h2 style="color:#ff6b7c; text-align:center; margin-top:50px;">Admin login required. <a href="index.html" style="color:#6c8cff;">Return to dashboard</a></h2>';
+                    return;
+                }
+                loadDashboard();
+                loadPendingProjects();
+                loadMessages();
+            });
+        });
+
+        async function verifyAdmin() {
+            const token = sessionStorage.getItem('token');
+            if (!token) return false;
+            try {
+                const response = await fetch('http://localhost:3000/api/auth/me', {
+                    headers: authHeaders()
+                });
+                if (!response.ok) return false;
+                const data = await response.json();
+                return data.user.role === 'admin' || data.user.role === 'guide';
+            } catch (error) {
+                console.error('Admin session check failed:', error);
+                return false;
+            }
+        }
+
+        function adminFetch(url, options = {}) {
+            return fetch(url, {
+                ...options,
+                headers: { ...authHeaders(), ...options.headers }
+            });
+        }
+
+        async function loadPendingProjects() {
+            const container = document.getElementById('pending-projects');
+            try {
+                const response = await adminFetch('http://localhost:3000/api/admin/projects/pending');
+                if (!response.ok) throw new Error('Failed to fetch pending projects.');
+                const projects = await response.json();
+                if (!projects.length) {
+                    container.innerHTML = '<p style="color: var(--text-secondary);">No projects are waiting for review.</p>';
+                    return;
+                }
+
+                container.innerHTML = projects.map(project => `
+                    <article style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); padding: 18px; border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap;">
+                            <div>
+                                <h3 style="color: #fff; margin: 0 0 5px;">${escapeHTML(project.title || 'Untitled Project')}</h3>
+                                <p style="color: var(--text-secondary); margin: 0;">Team: ${escapeHTML(project.author || 'Unassigned')}</p>
+                            </div>
+                            <span style="color: #ffb86c; font-weight: 700;">Pending review</span>
+                        </div>
+                        <p style="color: var(--text-secondary); margin: 14px 0 8px;">${escapeHTML(project.description || 'No description provided.')}</p>
+                        <p style="color: var(--text-secondary); margin: 0 0 14px;"><strong>Join criteria:</strong> ${escapeHTML(project.minCriteria || 'Not provided')}</p>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button type="button" data-review-id="${escapeHTML(project._id)}" data-decision="approve" style="background: #4cd9a0; color: #09271d; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700;">Approve</button>
+                            <button type="button" data-review-id="${escapeHTML(project._id)}" data-decision="reject" style="background: rgba(255,184,108,0.15); color: #ffca8d; border: 1px solid #ffb86c; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700;">Reject</button>
+                            <button type="button" data-delete-id="${escapeHTML(project._id)}" style="background: rgba(255,107,124,0.15); color: #ff6b7c; border: 1px solid #ff6b7c; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700;">Delete permanently</button>
+                        </div>
+                    </article>
+                `).join('');
+
+                container.querySelectorAll('[data-review-id]').forEach(button => {
+                    button.addEventListener('click', () => reviewProject(button.dataset.reviewId, button.dataset.decision));
+                });
+                container.querySelectorAll('[data-delete-id]').forEach(button => {
+                    button.addEventListener('click', () => permanentlyDeleteProject(button.dataset.deleteId));
+                });
+            } catch (error) {
+                container.innerHTML = '<p style="color: #ff6b7c;">Failed to load project submissions. Check the server connection and retry.</p>';
+                console.error(error);
+            }
+        }
+
+        async function reviewProject(id, decision) {
+            const label = decision === 'approve' ? 'approve' : 'reject';
+            if (!confirm(`Are you sure you want to ${label} this project?`)) return;
+            try {
+                const response = await adminFetch(`http://localhost:3000/api/admin/projects/${encodeURIComponent(id)}/review`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ decision })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Could not review project.');
+                await loadPendingProjects();
+                if (decision === 'approve') await loadDashboard();
+            } catch (error) {
+                alert(error.message || 'Could not review project.');
+            }
+        }
+
+        async function permanentlyDeleteProject(id) {
+            if (!confirm('Permanently delete this project submission? This cannot be undone.')) return;
+            try {
+                const response = await adminFetch(`http://localhost:3000/api/projects/${encodeURIComponent(id)}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Could not delete project.');
+                await loadPendingProjects();
+            } catch (error) {
+                alert(error.message || 'Could not delete project.');
+            }
+        }
+
+        async function loadDashboard() {
+            const container = document.getElementById('team-dashboard');
+            try {
+                const response = await adminFetch('http://localhost:3000/api/guide/dashboard');
+                if (!response.ok) throw new Error('Failed to fetch team progress.');
+                const teams = await response.json();
+                if (teams.length === 0) {
+                    container.innerHTML = '<p style="color: var(--text-secondary);">No projects to report yet.</p>';
+                    return;
+                }
+                container.innerHTML = teams.map(team => {
+                    const variance = team.scheduleVariance === null
+                        ? 'No dated tasks'
+                        : `${team.scheduleVariance > 0 ? '+' : ''}${team.scheduleVariance} percentage points`;
+                    return `
+                        <article style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 18px; border-radius: 10px;">
+                            <div style="display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap;">
+                                <div><strong style="color: #fff; font-size: 1.05rem;">${escapeHTML(team.title || 'Untitled Project')}</strong>
+                                <span style="color: var(--text-secondary); margin-left: 8px;">${escapeHTML(team.team || 'Unassigned Team')}</span></div>
+                                <span style="color: ${team.atRisk ? '#ff6b7c' : '#4cd9a0'}; font-weight: bold;">${team.atRisk ? 'AT RISK' : 'On track'}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin: 12px 0 5px; color: var(--text-secondary);">
+                                <span>Progress</span><strong style="color: #4cd9a0;">${team.progress}%</strong>
+                            </div>
+                            <div role="progressbar" aria-label="Project progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${team.progress}" style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                                <div style="height: 100%; width: ${team.progress}%; background: #4cd9a0;"></div>
+                            </div>
+                            <div style="display: flex; gap: 20px; margin-top: 10px; color: var(--text-secondary); flex-wrap: wrap;">
+                                <span>Schedule variance: ${escapeHTML(variance)}</span><span>Overdue tasks: ${team.overdueTasks}</span>
+                            </div>
+                        </article>`;
+                }).join('');
+            } catch (error) {
+                container.innerHTML = '<p style="color: #ff6b7c;">Failed to load team progress. Check the server connection and retry.</p>';
+                console.error(error);
+            }
+        }
+
+        async function loadMessages() {
+            const container = document.getElementById('contact-list');
+            try {
+                const res = await adminFetch('http://localhost:3000/api/contact');
+                const messages = await res.json();
+                
+                if (messages.length === 0) {
+                    container.innerHTML = '<p style="color: var(--text-secondary);">No messages received yet.</p>';
+                    return;
+                }
+
+                container.innerHTML = messages.map(msg => `
+                    <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; opacity: ${msg.read ? '0.6' : '1'}; transition: opacity 0.3s;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; align-items: center;">
+                            <strong style="color: #6c8cff; font-size: 1.1rem;">
+                                ${!msg.read ? '<span style="color: #ff6b7c;">(New)</span> ' : ''}${escapeHTML(msg.name)}
+                                <span style="color: var(--text-secondary); font-size: 0.9rem;">(${escapeHTML(msg.email)})</span>
+                            </strong>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <span style="background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7); padding: 3px 10px; border-radius: 12px; font-size: 0.8rem;">${escapeHTML(new Date(msg.date).toLocaleDateString())}</span>
+                                ${!msg.read ? `<button onclick="markRead('${escapeHTML(msg._id)}')" style="background: #4cd9a0; color: #000; border: none; padding: 3px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.8rem;">Mark Read</button>` : ''}
+                                <button onclick="deleteMsg('${escapeHTML(msg._id)}')" style="background: #ff6b7c; color: #fff; border: none; padding: 3px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.8rem;">Delete</button>
+                            </div>
+                        </div>
+                        <p style="color: #fff; line-height: 1.6; margin: 0;">${escapeHTML(msg.message)}</p>
+                    </div>
+                `).join('');
+            } catch (err) {
+                container.innerHTML = '<p style="color: #ff6b7c;">Failed to load messages.</p>';
+            }
+        }
+
+        window.markRead = async function(id) {
+            await adminFetch(`http://localhost:3000/api/contact/${id}`, {
+                method: 'PUT'
+            });
+            loadMessages(); // Refresh UI
+        };
+
+        window.deleteMsg = async function(id) {
+            if(confirm('Delete this message permanently?')) {
+                await adminFetch(`http://localhost:3000/api/contact/${id}`, {
+                    method: 'DELETE'
+                });
+                loadMessages();
+            }
+        };
+    </script>
+</body>
+</html>
